@@ -1,0 +1,72 @@
+/*
+ * AI-Driven Document Categorization and Retrieval System
+ * Main Stylesheet – Placeholder
+ *
+ * Status: Not yet implemented.
+ * This file will contain global styles, CSS custom properties,
+ * reset rules, and layout primitives for the application.
+ */
+
+/* -------------------------------------------------------------------------
+   CSS Custom Properties (design tokens – to be defined)
+   ------------------------------------------------------------------------- */
+:root {
+    --color-primary:    #1a73e8;
+    --color-secondary:  #34a853;
+    --color-danger:     #ea4335;
+    --color-warning:    #fbbc04;
+    --color-bg:         #ffffff;
+    --color-surface:    #f8f9fa;
+    --color-text:       #202124;
+    --color-text-muted: #5f6368;
+
+    --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Courier New', Courier, monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* -------------------------------------------------------------------------
+   Base reset (placeholder)
+   ------------------------------------------------------------------------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.6;
+}
+
+/* -------------------------------------------------------------------------
+   Development / placeholder indicator
+   ------------------------------------------------------------------------- */
+.hero-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 1rem;
+    text-align: center;
+    padding: 2rem;
+    background-color: var(--color-surface);
+}
+
+.hero-placeholder h1 {
+    font-size: 2rem;
+    color: var(--color-primary);
+}
+
+.hero-placeholder p {
+    color: var(--color-text-muted);
+}
