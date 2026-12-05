@@ -122,6 +122,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- H2 in-memory database – test scope only, never production -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <!-- =========================================================
@@ -129,6 +136,23 @@
          ========================================================= -->
     <build>
         <plugins>
+            <!--
+                Explicit compiler plugin configuration.
+                Setting <release> here pins the Java version regardless of
+                which JDK the IDE or CI environment places first on PATH.
+                This prevents the IDE from silently changing <java.version>
+                or the compiler choosing a different release target.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <!-- Version managed by spring-boot-starter-parent BOM -->
+                <configuration>
+                    <release>${java.version}</release>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

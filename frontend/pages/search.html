@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Search college documents by keyword" />
+    <title>Document Search – DocCategorize</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <link rel="stylesheet" href="../assets/css/search.css" />
+</head>
+<body>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- Header                                                               -->
+    <!-- ------------------------------------------------------------------ -->
+    <header class="app-header">
+        <div class="header-inner">
+            <a href="../index.html" class="app-logo">
+                <span class="logo-icon">📄</span>
+                <span class="logo-text">DocCategorize</span>
+            </a>
+            <nav class="header-nav">
+                <a href="../index.html">Home</a>
+                <a href="search.html" class="active">Search</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- Main                                                                 -->
+    <!-- ------------------------------------------------------------------ -->
+    <main class="search-page">
+
+        <!-- Search form -->
+        <section class="search-form-section">
+            <h1 class="search-heading">Search Documents</h1>
+            <p class="search-subheading">
+                Search across extracted text, OCR content, titles, and metadata.
+            </p>
+
+            <form id="search-form" class="search-form" novalidate>
+                <div class="search-input-row">
+                    <input
+                        type="text"
+                        id="search-keyword"
+                        name="keyword"
+                        class="search-input"
+                        placeholder="Enter keywords, e.g. circular, syllabus, exam schedule…"
+                        minlength="2"
+                        maxlength="200"
+                        autocomplete="off"
+                        required
+                    />
+                    <button type="submit" class="btn btn-primary search-btn" id="search-btn">
+                        <span class="btn-label">Search</span>
+                        <span class="btn-spinner" aria-hidden="true" hidden>⏳</span>
+                    </button>
+                </div>
+
+                <!-- Advanced filters (collapsed by default) -->
+                <div class="advanced-filters">
+                    <button type="button" class="toggle-filters-btn" id="toggle-filters">
+                        ▾ Advanced filters
+                    </button>
+                    <div class="filters-panel" id="filters-panel" hidden>
+                        <div class="filter-row">
+                            <label for="filter-department" class="filter-label">Department</label>
+                            <input
+                                type="text"
+                                id="filter-department"
+                                name="department"
+                                class="filter-input"
+                                placeholder="e.g. Computer Science"
+                                maxlength="256"
+                            />
+                        </div>
+                        <div class="filter-row">
+                            <label for="filter-page-size" class="filter-label">Results per page</label>
+                            <select id="filter-page-size" name="size" class="filter-select">
+                                <option value="10" selected>10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validation message -->
+                <p class="form-error" id="form-error" hidden></p>
+            </form>
+        </section>
+
+        <!-- Results area -->
+        <section class="results-section" id="results-section" hidden>
+
+            <!-- Results summary bar -->
+            <div class="results-summary" id="results-summary"></div>
+
+            <!-- Loading state -->
+            <div class="state-loading" id="state-loading" hidden>
+                <div class="spinner" aria-label="Loading…"></div>
+                <p>Searching documents…</p>
+            </div>
+
+            <!-- Empty state -->
+            <div class="state-empty" id="state-empty" hidden>
+                <span class="state-icon">🔍</span>
+                <h2>No documents found</h2>
+                <p id="empty-message">No documents matched your search. Try different keywords.</p>
+            </div>
+
+            <!-- Error state -->
+            <div class="state-error" id="state-error" hidden>
+                <span class="state-icon">⚠️</span>
+                <h2>Search failed</h2>
+                <p id="error-message">An error occurred while searching. Please try again.</p>
+                <button class="btn btn-secondary" id="retry-btn">Retry</button>
+            </div>
+
+            <!-- Results list -->
+            <div class="results-list" id="results-list" role="list"></div>
+
+            <!-- Pagination -->
+            <nav class="pagination" id="pagination" aria-label="Search results pages" hidden></nav>
+        </section>
+
+    </main>
+
+    <!-- ------------------------------------------------------------------ -->
+    <!-- Footer                                                               -->
+    <!-- ------------------------------------------------------------------ -->
+    <footer class="app-footer">
+        <p>AI-Driven Document Categorization and Retrieval System</p>
+    </footer>
+
+    <script type="module" src="../assets/js/api.js"></script>
+    <script type="module" src="../assets/js/search.js"></script>
+</body>
+</html>

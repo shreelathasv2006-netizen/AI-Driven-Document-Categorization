@@ -8,7 +8,7 @@ The Spring Boot backend serves as the main application server. It exposes REST A
 
 ## Technology
 
-- Java 21
+- Java 25 (LTS)
 - Spring Boot 3.x
 - Spring Security + OAuth2
 - Spring Data JPA (MySQL)
