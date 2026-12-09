@@ -3,20 +3,18 @@ AI-Driven Document Categorization and Retrieval System
 =======================================================
 Python FastAPI AI Service – Entry Point
 
-Status: Initial scaffold. No business logic implemented yet.
-
-To start the development server:
-    uvicorn main:app --reload --host 0.0.0.0 --port 8000
-
-Environment variables required at runtime (see .env.example):
-    GOOGLE_CLOUD_PROJECT
-    GOOGLE_APPLICATION_CREDENTIALS
-    OCR_PROVIDER
-    OCR_LANGUAGE
+Environment variables used at runtime (see .env.example):
+    OCR_LANGUAGE     - Tesseract language code (default: eng)
+    OCR_DPI          - rasterization DPI for scanned PDF OCR (default: 200)
+    TESSERACT_CMD    - optional full path to tesseract.exe
+    MAX_UPLOAD_BYTES - maximum document upload size in bytes (default: 50 MB)
 """
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.categorization import router as categorization_router
+from app.api.extraction import router as extraction_router
 
 # ---------------------------------------------------------------------------
 # Application instance
@@ -67,10 +65,19 @@ async def root() -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Routers
+# ---------------------------------------------------------------------------
+
+# Classification: POST /api/v1/categorize
+app.include_router(categorization_router, prefix="/api/v1")
+
+# Document extraction: POST /api/v1/extract
+app.include_router(extraction_router, prefix="/api/v1")
+
+
+# ---------------------------------------------------------------------------
 # Future routers will be registered here, for example:
 #
-#   from app.api import categorization, ocr, extraction
-#   app.include_router(categorization.router, prefix="/api/v1/categorize")
-#   app.include_router(ocr.router,            prefix="/api/v1/ocr")
-#   app.include_router(extraction.router,     prefix="/api/v1/extract")
+#   from app.api import search
+#   app.include_router(search.router, prefix="/api/v1/search")
 # ---------------------------------------------------------------------------
