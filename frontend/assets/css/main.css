@@ -70,3 +70,18 @@ body {
 .hero-placeholder p {
     color: var(--color-text-muted);
 }
+
+.hero-placeholder__cta {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.hero-placeholder__cta:hover {
+    background: #1666c9;
+}

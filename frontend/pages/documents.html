@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Upload, view, download and delete college documents" />
+    <title>Documents – DocCategorize</title>
+    <link rel="stylesheet" href="../assets/css/main.css" />
+    <link rel="stylesheet" href="../assets/css/documents.css" />
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="app-header__inner">
+            <a class="app-header__brand" href="../index.html">
+                <span class="app-header__logo">DC</span>
+                <span class="app-header__title">DocCategorize</span>
+            </a>
+            <nav class="app-header__nav">
+                <a href="../index.html">Home</a>
+                <a href="documents.html" class="is-active">Documents</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="page__section">
+            <h1 class="page__title">Document Upload</h1>
+            <p class="page__subtitle">
+                Upload college documents (PDF, DOCX, JPG, PNG). Maximum 10&nbsp;MB per file.
+                Files are validated on the server before storage.
+            </p>
+
+            <!-- Drop zone -->
+            <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
+                 aria-label="Drop documents here or press Enter to browse">
+                <svg class="drop-zone__icon" viewBox="0 0 24 24" width="48" height="48" aria-hidden="true">
+                    <path fill="currentColor" d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-5H3.5L12 4.5 20.5 13H19zM7 15v2h10v-2H7z"/>
+                </svg>
+                <p class="drop-zone__text">Drag &amp; drop documents here</p>
+                <p class="drop-zone__hint">or</p>
+                <button type="button" id="browse-btn" class="btn btn--primary">Browse Files</button>
+                <input type="file" id="file-input" multiple hidden
+                       accept=".pdf,.docx,.jpg,.jpeg,.png" />
+                <p class="drop-zone__formats">Accepted: .pdf, .docx, .jpg, .jpeg, .png (max 10&nbsp;MB each)</p>
+            </div>
+
+            <!-- Selected files -->
+            <section id="selected-files" class="selected-files" hidden>
+                <h2 class="section-title">Selected Files</h2>
+                <ul id="file-list" class="file-list"></ul>
+                <div class="selected-files__actions">
+                    <button type="button" id="upload-btn" class="btn btn--primary">Upload Documents</button>
+                    <button type="button" id="clear-btn" class="btn btn--ghost">Clear Selection</button>
+                </div>
+            </section>
+
+            <!-- Notifications -->
+            <div id="notification-area" class="notifications" aria-live="polite"></div>
+        </section>
+
+        <!-- Uploaded documents -->
+        <section class="page__section">
+            <div class="section-header">
+                <h2 class="section-title">Uploaded Documents</h2>
+                <form id="find-form" class="find-form">
+                    <input type="number" id="find-id" min="1" placeholder="Document ID" aria-label="Document ID" />
+                    <button type="submit" class="btn btn--ghost">Find</button>
+                </form>
+                <button type="button" id="refresh-btn" class="btn btn--ghost">Refresh List</button>
+            </div>
+
+            <!-- Details card for the found document -->
+            <article id="doc-details" class="doc-details" hidden>
+                <header class="doc-details__header">
+                    <h3>Document <span id="doc-details-id"></span></h3>
+                    <button type="button" id="doc-details-close" class="file-item__remove" aria-label="Close details">×</button>
+                </header>
+                <dl class="doc-details__grid">
+                    <dt>Filename</dt><dd id="doc-details-name"></dd>
+                    <dt>Type</dt><dd id="doc-details-type"></dd>
+                    <dt>Extension</dt><dd id="doc-details-ext"></dd>
+                    <dt>Size</dt><dd id="doc-details-size"></dd>
+                    <dt>Uploaded</dt><dd id="doc-details-date"></dd>
+                </dl>
+                <div class="doc-details__actions">
+                    <a id="doc-details-download" class="btn btn--link" href="#">Download</a>
+                    <button type="button" id="doc-details-delete" class="btn btn--danger btn--small">Delete this document</button>
+                </div>
+            </article>
+
+            <div class="table-wrap">
+                <table class="doc-table" id="doc-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Filename</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Uploaded</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doc-table-body">
+                        <tr id="doc-table-empty"><td colspan="6" class="doc-table__empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>AI-Driven Document Categorization and Retrieval System – Member 2: Document Upload &amp; Storage</p>
+    </footer>
+
+    <script src="../assets/js/documents.js"></script>
+</body>
+</html>

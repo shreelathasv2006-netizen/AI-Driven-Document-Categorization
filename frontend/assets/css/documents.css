@@ -1,0 +1,466 @@
+/*
+ * Document Upload & Storage module styles.
+ * Depends on the design tokens defined in main.css.
+ */
+
+/* --- Page layout -------------------------------------------------------- */
+.page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+}
+
+.page__section + .page__section {
+    margin-top: 2.5rem;
+}
+
+.page__title {
+    font-size: 1.75rem;
+    color: var(--color-text);
+}
+
+.page__subtitle {
+    margin: 0.5rem 0 1.5rem;
+    color: var(--color-text-muted);
+}
+
+.section-title {
+    font-size: 1.15rem;
+    color: var(--color-text);
+    margin-bottom: 0.75rem;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* --- Header / footer ----------------------------------------------------- */
+.app-header {
+    background: var(--color-bg);
+    border-bottom: 1px solid #e0e0e0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.app-header__inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.app-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.app-header__logo {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.app-header__nav {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.app-header__nav a {
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+.app-header__nav a:hover {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.app-header__nav a.is-active {
+    background: var(--color-surface);
+    color: var(--color-primary);
+}
+
+.app-footer {
+    border-top: 1px solid #e0e0e0;
+    padding: 1rem 1.25rem;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn--primary {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.btn--primary:hover:not(:disabled) {
+    background: #1666c9;
+}
+
+.btn--ghost {
+    background: transparent;
+    border-color: #dadce0;
+    color: var(--color-text);
+}
+
+.btn--ghost:hover:not(:disabled) {
+    background: var(--color-surface);
+}
+
+.btn--small {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.btn--danger {
+    background: transparent;
+    border-color: #f3c2bd;
+    color: var(--color-danger);
+}
+
+.btn--danger:hover:not(:disabled) {
+    background: #fdedec;
+}
+
+.btn--link {
+    background: none;
+    padding: 0.3rem 0.5rem;
+    color: var(--color-primary);
+    text-decoration: none;
+    border: none;
+}
+
+/* --- Drop zone ------------------------------------------------------------ */
+.drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 2.5rem 1.5rem;
+    border: 2px dashed #c7cdd6;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.drop-zone:hover,
+.drop-zone:focus-visible {
+    border-color: var(--color-primary);
+}
+
+.drop-zone.is-dragover {
+    border-color: var(--color-primary);
+    background: #e8f0fe;
+}
+
+.drop-zone__icon {
+    color: var(--color-primary);
+}
+
+.drop-zone__text {
+    font-weight: 600;
+}
+
+.drop-zone__hint,
+.drop-zone__formats {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+/* --- Selected file list ---------------------------------------------------- */
+.file-list {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.file-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-bg);
+    border: 1px solid #e3e5e8;
+    border-radius: var(--radius-md);
+}
+
+.file-item.is-invalid {
+    border-color: #f3c2bd;
+    background: #fdedec;
+}
+
+.file-item.is-uploading {
+    border-color: #c7ddf9;
+}
+
+.file-item__name {
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.file-item__meta {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+.file-item__status {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.file-item__status.is-error {
+    color: var(--color-danger);
+}
+
+.file-item__status.is-ok {
+    color: var(--color-secondary);
+}
+
+.file-item__remove {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+}
+
+.file-item__remove:hover {
+    color: var(--color-danger);
+    background: var(--color-surface);
+}
+
+.progress {
+    grid-column: 1 / -1;
+    height: 6px;
+    background: #e8eaed;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress__bar {
+    height: 100%;
+    width: 0;
+    background: var(--color-primary);
+    border-radius: 999px;
+    transition: width 0.15s ease;
+}
+
+.selected-files__actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* --- Notifications ---------------------------------------------------------- */
+.notifications {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: grid;
+    gap: 0.5rem;
+    max-width: min(92vw, 26rem);
+    z-index: 50;
+}
+
+.notification {
+    padding: 0.85rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-md);
+    border-left: 4px solid var(--color-primary);
+    font-size: 0.95rem;
+    animation: notification-in 0.2s ease;
+}
+
+.notification--success { border-left-color: var(--color-secondary); }
+.notification--error   { border-left-color: var(--color-danger); }
+.notification--warning { border-left-color: var(--color-warning); }
+
+@keyframes notification-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Documents table ---------------------------------------------------------- */
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e3e5e8;
+    border-radius: var(--radius-md);
+}
+
+.doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    background: var(--color-bg);
+}
+
+.doc-table th,
+.doc-table td {
+    text-align: left;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid #eceef0;
+    white-space: nowrap;
+}
+
+.doc-table th {
+    background: var(--color-surface);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.doc-table td.doc-name {
+    white-space: normal;
+    word-break: break-all;
+    font-weight: 500;
+}
+
+.doc-table tbody tr:hover {
+    background: #f6f8fc;
+}
+
+.doc-table__empty {
+    text-align: center;
+    color: var(--color-text-muted);
+    padding: 2rem !important;
+}
+
+.doc-actions {
+    display: inline-flex;
+    gap: 0.4rem;
+}
+
+.file-type-badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #e8f0fe;
+    color: var(--color-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* --- Find-by-ID form and details card --------------------------------------- */
+.find-form {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.find-form input {
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #dadce0;
+    border-radius: var(--radius-md);
+    font: inherit;
+    width: 8.5rem;
+}
+
+.doc-details {
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #c7ddf9;
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: #f5f9ff;
+}
+
+.doc-details__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.doc-details__header h3 {
+    font-size: 1rem;
+    color: var(--color-primary);
+}
+
+.doc-details__grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1.25rem;
+    margin: 0;
+}
+
+.doc-details__grid dt {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+.doc-details__grid dd {
+    margin: 0;
+    word-break: break-all;
+    font-size: 0.95rem;
+}
+
+.doc-details__actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.9rem;
+    align-items: center;
+}
+
+/* --- Responsive -------------------------------------------------------------- */
+@media (max-width: 640px) {
+    .file-item {
+        grid-template-columns: 1fr;
+        justify-items: start;
+    }
+
+    .progress {
+        grid-column: auto;
+    }
+}
