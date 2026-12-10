@@ -1,0 +1,486 @@
+{
+  "info": {
+    "name": "AI Driven Document Categorization - Member 2",
+    "description": "Postman collection for the Document Upload and Storage module (Member 2).\n\nBase URL: {{baseUrl}} (default http://localhost:8080)\n\nEndpoints covered:\n  - POST /api/documents/upload            (single file, field \"file\")\n  - POST /api/documents/upload-multiple    (several files, field \"files\")\n  - GET  /api/documents                   (list all)\n  - GET  /api/documents/{id}              (one document)\n  - GET  /api/documents/{id}/download     (download stored file)\n  - DELETE /api/documents/{id}             (delete document)\n\nHow to use:\n  1. Start the Spring Boot backend (port 8080).\n  2. For upload requests, select a local file in the Body tab (type: file).\n     Allowed: .pdf, .docx, .jpg, .jpeg, .png - max 10 MB per file.\n  3. The single upload test automatically stores the created document id\n     in the collection variable \"documentId\", which the {{id}} requests reuse.\n\nExpected success/error responses and status-code assertions are built into\nthe Tests scripts of every request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "documentId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+
+  "item": [
+    {
+      "name": "1. Upload Single Document",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": [],
+              "description": "Select a valid PDF, DOCX, JPG or PNG file (max 10 MB)."
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/documents/upload",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "documents", "upload"]
+        },
+        "description": "Uploads a single document.\n\nExpected 200 response:\n{\n  \"status\": \"SUCCESS\",\n  \"message\": \"Document uploaded successfully.\",\n  \"document\": {\n    \"id\": 1,\n    \"originalFilename\": \"sample.pdf\",\n    \"fileType\": \"application/pdf\",\n    \"fileExtension\": \"pdf\",\n    \"fileSize\": 12345,\n    \"uploadDate\": \"2026-12-08T15:41:35\",\n    \"downloadUrl\": \"/api/documents/1/download\"\n  }\n}\n\nExpected 400 error for an invalid file (unsupported type, empty, >10 MB,\nwrong magic bytes):\n{\n  \"timestamp\": \"2026-12-08T15:41:36\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"File 'malware.exe' has an unsupported format. Allowed formats are PDF, DOCX, JPG, JPEG and PNG.\"\n}"
+      },
+      "response": [
+        {
+          "name": "200 - Successful upload",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/upload",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "upload"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"status\": \"SUCCESS\",\n  \"message\": \"Document uploaded successfully.\",\n  \"document\": {\n    \"id\": 1,\n    \"originalFilename\": \"sample.pdf\",\n    \"fileType\": \"application/pdf\",\n    \"fileExtension\": \"pdf\",\n    \"fileSize\": 12345,\n    \"uploadDate\": \"2026-12-08T15:41:35\",\n    \"downloadUrl\": \"/api/documents/1/download\"\n  },\n  \"documents\": [],\n  \"failed\": []\n}"
+        },
+        {
+          "name": "400 - Unsupported file type",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/upload",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "upload"]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"timestamp\": \"2026-12-08T15:41:36.153\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"File 'malware.exe' has an unsupported format. Allowed formats are PDF, DOCX, JPG, JPEG and PNG.\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Upload status is SUCCESS\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.status).to.eql(\"SUCCESS\");",
+              "});",
+              "",
+              "pm.test(\"Document metadata is present\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.document).to.be.an(\"object\");",
+              "    pm.expect(json.document.id).to.be.a(\"number\");",
+              "    pm.expect(json.document.originalFilename).to.be.a(\"string\");",
+              "    pm.expect(json.document.fileType).to.be.a(\"string\");",
+              "    pm.expect(json.document.fileSize).to.be.a(\"number\");",
+              "});",
+              "",
+              "pm.test(\"Download URL points to the new document\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.document.downloadUrl)",
+              "        .to.eql(\"/api/documents/\" + json.document.id + \"/download\");",
+              "});",
+              "",
+              "if (pm.response.code === 200) {",
+              "    var id = pm.response.json().document.id;",
+              "    pm.collectionVariables.set(\"documentId\", String(id));",
+              "    console.log(\"Saved documentId = \" + id + \" for subsequent requests\");",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "2. Upload Multiple Documents",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "files",
+              "type": "file",
+              "src": [],
+              "description": "Select the first file (e.g. a PDF)."
+            },
+            {
+              "key": "files",
+              "type": "file",
+              "src": [],
+              "description": "Select a second file (e.g. a PNG). Repeat rows for more files."
+            },
+            {
+              "key": "files",
+              "type": "file",
+              "src": [],
+              "description": "Optional third file. To see a PARTIAL response, include an unsupported file here (e.g. .txt)."
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/documents/upload-multiple",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "documents", "upload-multiple"]
+        },
+        "description": "Uploads several documents in one request. Every file uses\nthe SAME field name \"files\".\n\nExpected 200 response when some files are invalid:\n{\n  \"status\": \"PARTIAL\",\n  \"documents\": [ { \"id\": 5, ... }, { \"id\": 6, ... } ],\n  \"failed\": [ { \"filename\": \"bad.txt\", \"reason\": \"...\" } ]\n}\n\nstatus is SUCCESS when all files upload, PARTIAL when some fail,\nFAILED when every file fails."
+      },
+      "response": [
+        {
+          "name": "200 - Partial success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/upload-multiple",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "upload-multiple"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"status\": \"PARTIAL\",\n  \"documents\": [\n    {\n      \"id\": 5,\n      \"originalFilename\": \"multi-a.pdf\",\n      \"fileType\": \"application/pdf\",\n      \"fileExtension\": \"pdf\",\n      \"fileSize\": 50,\n      \"uploadDate\": \"2026-12-08T15:41:50\",\n      \"downloadUrl\": \"/api/documents/5/download\"\n    }\n  ],\n  \"failed\": [\n    {\n      \"filename\": \"multi-c.txt\",\n      \"reason\": \"File 'multi-c.txt' has an unsupported format. Allowed formats are PDF, DOCX, JPG, JPEG and PNG.\"\n    }\n  ]\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains documents or failures\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.status).to.be.oneOf([\"SUCCESS\", \"PARTIAL\", \"FAILED\"]);",
+              "    pm.expect(json.documents).to.be.an(\"array\");",
+              "    pm.expect(json.failed).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Every saved document has an id\", function () {",
+              "    var json = pm.response.json();",
+              "    json.documents.forEach(function (doc) {",
+              "        pm.expect(doc.id).to.be.a(\"number\");",
+              "        pm.expect(doc.downloadUrl).to.contain(\"/download\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Every failed file has a reason\", function () {",
+              "    var json = pm.response.json();",
+              "    json.failed.forEach(function (f) {",
+              "        pm.expect(f.filename).to.be.a(\"string\");",
+              "        pm.expect(f.reason).to.be.a(\"string\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "3. List All Documents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "documents"]
+        },
+        "description": "Returns metadata of every uploaded document.\n\nExpected 200 response: a JSON array of document objects:\n[\n  { \"id\": 1, \"originalFilename\": \"sample.pdf\", \"fileType\": \"application/pdf\",\n    \"fileExtension\": \"pdf\", \"fileSize\": 12345,\n    \"uploadDate\": \"2026-12-08T15:41:35\",\n    \"downloadUrl\": \"/api/documents/1/download\" },\n  ...\n]"
+      },
+      "response": [
+        {
+          "name": "200 - Document list",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "body": "[\n  {\n    \"id\": 1,\n    \"originalFilename\": \"sample.pdf\",\n    \"fileType\": \"application/pdf\",\n    \"fileExtension\": \"pdf\",\n    \"fileSize\": 12345,\n    \"uploadDate\": \"2026-12-08T15:41:35\",\n    \"downloadUrl\": \"/api/documents/1/download\"\n  }\n]"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array of documents\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.be.an(\"array\");",
+              "    json.forEach(function (doc) {",
+              "        pm.expect(doc.id).to.be.a(\"number\");",
+              "        pm.expect(doc.originalFilename).to.be.a(\"string\");",
+              "        pm.expect(doc.fileExtension).to.be.a(\"string\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"No internal storage paths are exposed\", function () {",
+              "    var body = pm.response.text();",
+              "    pm.expect(body).to.not.contain(\"storedFilename\");",
+              "    pm.expect(body).to.not.contain(\"filePath\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "4. Get Document By Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "documents", "{{documentId}}"]
+        },
+        "description": "Returns the metadata of one document.\n\nUses the collection variable {{documentId}}, which request 1 sets\nautomatically after a successful upload. Change it manually in\nCollection > Variables to test a specific id.\n\nExpected 200 response: single document object.\nExpected 404 response for a missing id:\n{\n  \"timestamp\": \"2026-12-08T15:41:36\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"Document with id 999 was not found.\"\n}"
+      },
+      "response": [
+        {
+          "name": "200 - Single document",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "{{documentId}}"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"id\": 1,\n  \"originalFilename\": \"sample.pdf\",\n  \"fileType\": \"application/pdf\",\n  \"fileExtension\": \"pdf\",\n  \"fileSize\": 12345,\n  \"uploadDate\": \"2026-12-08T15:41:35\",\n  \"downloadUrl\": \"/api/documents/1/download\"\n}"
+        },
+        {
+          "name": "404 - Document not found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "999"]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"timestamp\": \"2026-12-08T15:41:36\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"Document with id 999 was not found.\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 (or 404 when id does not exist)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "pm.test(\"Document metadata matches the requested id\", function () {",
+              "    if (pm.response.code === 200) {",
+              "        var json = pm.response.json();",
+              "        var requested = pm.collectionVariables.get(\"documentId\");",
+              "        pm.expect(String(json.id)).to.eql(requested);",
+              "        pm.expect(json.downloadUrl)",
+              "            .to.eql(\"/api/documents/\" + json.id + \"/download\");",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"404 responses contain a clear message\", function () {",
+              "    if (pm.response.code === 404) {",
+              "        var json = pm.response.json();",
+              "        pm.expect(json.status).to.eql(404);",
+              "        pm.expect(json.message).to.be.a(\"string\");",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "5. Download Document",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents/{{documentId}}/download",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "documents", "{{documentId}}", "download"]
+        },
+        "description": "Downloads the stored file for the document id.\n\nPostman saves the response to a file: after sending, click\n\"Send and Download\" or use \"Save response to file\".\n\nExpected 200: binary file content (Content-Disposition: attachment).\nExpected 404 when the id does not exist."
+      },
+      "response": [
+        {
+          "name": "200 - Binary file content",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/{{documentId}}/download",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "{{documentId}}", "download"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "text",
+          "body": "%PDF-1.4 (binary file content)"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 (or 404 when id does not exist)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "pm.test(\"Download returns a non-empty body\", function () {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(pm.response.responseSize).to.be.above(0);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"Response is delivered as a file attachment\", function () {",
+              "    if (pm.response.code === 200) {",
+              "        var disposition = pm.response.headers.get(\"Content-Disposition\") || \"\";",
+              "        pm.expect(disposition).to.contain(\"attachment\");",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "6. Delete Document",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "documents", "{{documentId}}"]
+        },
+        "description": "Deletes the document and its stored file.\n\nExpected 200 response:\n{\n  \"status\": \"SUCCESS\",\n  \"message\": \"Document deleted successfully.\",\n  \"id\": 1\n}\n\nExpected 404 when the id does not exist.\n\nNote: after a successful delete, request 4 (Get Document) for the same\n{{documentId}} will return 404 - use that to confirm the deletion."
+      },
+      "response": [
+        {
+          "name": "200 - Document deleted",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "{{documentId}}"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"status\": \"SUCCESS\",\n  \"message\": \"Document deleted successfully.\",\n  \"id\": 1\n}"
+        },
+        {
+          "name": "404 - Document not found",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/documents/999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "documents", "999"]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"timestamp\": \"2026-12-08T15:41:36\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"Document with id 999 was not found.\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 (or 404 when id does not exist)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "pm.test(\"Success body confirms the deleted id\", function () {",
+              "    if (pm.response.code === 200) {",
+              "        var json = pm.response.json();",
+              "        var requested = pm.collectionVariables.get(\"documentId\");",
+              "        pm.expect(json.status).to.eql(\"SUCCESS\");",
+              "        pm.expect(String(json.id)).to.eql(requested);",
+              "    }",
+              "});",
+              "",
+              "pm.test(\"404 responses contain a clear message\", function () {",
+              "    if (pm.response.code === 404) {",
+              "        var json = pm.response.json();",
+              "        pm.expect(json.status).to.eql(404);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -19,7 +19,7 @@
 // Configuration (values will be injected from a build step or env template)
 // ---------------------------------------------------------------------------
 const APP_CONFIG = {
-  apiBaseUrl: 'http://localhost:8080/api/v1',
+  apiBaseUrl: 'http://localhost:8080/api',
   aiServiceUrl: 'http://localhost:8000',
   appName: 'DocCategorize',
 };
