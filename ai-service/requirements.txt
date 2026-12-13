@@ -34,12 +34,27 @@ joblib==1.4.2
 # -----------------------------------------------------------------------------
 python-multipart==0.0.12
 
+# Normal digital PDF text extraction (app/document_processing/pdf_extractor.py)
+pypdf==7.3.1
+# pypdf optional dependency: required to detect AES-encrypted PDFs so they
+# are rejected with a clear message instead of triggering the OCR fallback.
+cryptography==46.0.5
+
+# Word (DOCX) text extraction (app/document_processing/docx_extractor.py)
+python-docx==1.2.0
+
+# Local OCR (Tesseract) for scanned PDFs and images (app/ocr/)
+pytesseract==0.3.13
+Pillow==13.0.0
+# PyMuPDF rasterizes scanned PDF pages for OCR (modern 'import pymupdf' style)
+PyMuPDF==2.2
+
 # -----------------------------------------------------------------------------
-# Google Cloud Vision API (OCR)
-# Credentials are configured via the GOOGLE_APPLICATION_CREDENTIALS env var.
-# Do NOT commit service-account JSON files to version control.
+# Google Cloud Vision (OCR)
+# REMOVED: the project uses local Tesseract OCR. This paid API is not used
+# by any code and was removed with approval.
 # -----------------------------------------------------------------------------
-google-cloud-vision==3.8.1
+
 
 # -----------------------------------------------------------------------------
 # Environment variable loading
