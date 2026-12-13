@@ -1,45 +1,31 @@
 package com.college.doccategorization.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
  * JPA entity representing a document stored in the system.
  *
- * <p>Maps to the {@code documents} table defined in
- * {@code database/schema/V1__create_documents_table.sql}.</p>
- *
- * <p><strong>Cross-member integration notes:</strong></p>
- * <ul>
- *   <li>{@code uploadedByUserId} – nullable stub for Member 3 (auth).
- *       Once the {@code users} table exists, Member 3 should add a
- *       {@code @ManyToOne} relationship and a FK constraint in a new
- *       migration.</li>
- *   <li>{@code categoryId} – nullable stub for Member 2 (categorisation).
- *       Same pattern applies.</li>
- *   <li>{@code predictedCategory}, {@code predictionScore} – populated by
- *       Member 2's ML pipeline after upload.</li>
- * </ul>
+ * Combines document upload metadata, text extraction, OCR,
+ * document search and AI categorization fields.
  */
 @Entity
 @Table(name = "documents")
 public class Document {
 
-    // -------------------------------------------------------------------------
     // Identity
-    // -------------------------------------------------------------------------
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, updatable = false)
     private Long id;
 
-    @Column(name = "document_uuid", nullable = false, unique = true, length = 36, updatable = false)
+    @Column(name = "document_uuid", nullable = false, unique = true,
+            length = 36, updatable = false)
     private String documentUuid;
 
-    // -------------------------------------------------------------------------
     // File metadata
-    // -------------------------------------------------------------------------
 
     @Column(name = "original_filename", nullable = false, length = 512)
     private String originalFilename;
@@ -50,18 +36,25 @@ public class Document {
     @Column(name = "file_path", nullable = false, length = 1024)
     private String filePath;
 
+    @Column(name = "file_type", length = 100)
+    private String fileType;
+
+    @Column(name = "file_size")
+    private Long fileSize;
+
     @Column(name = "file_size_bytes", nullable = false)
     private Long fileSizeBytes = 0L;
 
-    @Column(name = "mime_type", nullable = false, length = 128)
+    @Column(name = "mime_type", length = 128)
     private String mimeType;
 
-    @Column(name = "file_extension", nullable = false, length = 16)
+    @Column(name = "file_extension", length = 20)
     private String fileExtension;
 
-    // -------------------------------------------------------------------------
+    @Column(name = "upload_date")
+    private LocalDateTime uploadDate;
+
     // Descriptive metadata
-    // -------------------------------------------------------------------------
 
     @Column(name = "title", nullable = false, length = 512)
     private String title;
@@ -78,21 +71,15 @@ public class Document {
     @Column(name = "tags", columnDefinition = "TEXT")
     private String tags;
 
-    // -------------------------------------------------------------------------
-    // Cross-member FK stubs (no FK constraints until referenced tables exist)
-    // -------------------------------------------------------------------------
+    // Cross-member integration fields
 
-    /** Nullable FK stub — Member 3 (auth) will wire this to the users table. */
     @Column(name = "uploaded_by_user_id")
     private Long uploadedByUserId;
 
-    /** Nullable FK stub — Member 2 (categorisation) will wire this to the categories table. */
     @Column(name = "category_id")
     private Long categoryId;
 
-    // -------------------------------------------------------------------------
-    // Text extraction (PDFBox / POI)
-    // -------------------------------------------------------------------------
+    // Text extraction
 
     @Column(name = "extracted_text", columnDefinition = "LONGTEXT")
     private String extractedText;
@@ -104,9 +91,7 @@ public class Document {
     @Column(name = "extraction_error", columnDefinition = "TEXT")
     private String extractionError;
 
-    // -------------------------------------------------------------------------
-    // OCR (Google Cloud Vision)
-    // -------------------------------------------------------------------------
+    // OCR
 
     @Column(name = "ocr_text", columnDefinition = "LONGTEXT")
     private String ocrText;
@@ -118,19 +103,15 @@ public class Document {
     @Column(name = "ocr_error", columnDefinition = "TEXT")
     private String ocrError;
 
-    // -------------------------------------------------------------------------
-    // AI categorisation hook (Member 2)
-    // -------------------------------------------------------------------------
+    // AI categorization
 
     @Column(name = "predicted_category", length = 256)
     private String predictedCategory;
 
     @Column(name = "prediction_score", precision = 5, scale = 4)
-    private java.math.BigDecimal predictionScore;
+    private BigDecimal predictionScore;
 
-    // -------------------------------------------------------------------------
     // Lifecycle
-    // -------------------------------------------------------------------------
 
     @Column(name = "is_deleted", nullable = false)
     private boolean deleted = false;
@@ -149,6 +130,10 @@ public class Document {
         LocalDateTime now = LocalDateTime.now();
         this.createdAt = now;
         this.updatedAt = now;
+
+        if (uploadDate == null) {
+            uploadDate = now;
+        }
     }
 
     @PreUpdate
@@ -156,11 +141,10 @@ public class Document {
         this.updatedAt = LocalDateTime.now();
     }
 
-    // -------------------------------------------------------------------------
     // Getters and setters
-    // -------------------------------------------------------------------------
 
     public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getDocumentUuid() { return documentUuid; }
     public void setDocumentUuid(String documentUuid) { this.documentUuid = documentUuid; }
@@ -174,6 +158,12 @@ public class Document {
     public String getFilePath() { return filePath; }
     public void setFilePath(String filePath) { this.filePath = filePath; }
 
+    public String getFileType() { return fileType; }
+    public void setFileType(String fileType) { this.fileType = fileType; }
+
+    public Long getFileSize() { return fileSize; }
+    public void setFileSize(Long fileSize) { this.fileSize = fileSize; }
+
     public Long getFileSizeBytes() { return fileSizeBytes; }
     public void setFileSizeBytes(Long fileSizeBytes) { this.fileSizeBytes = fileSizeBytes; }
 
@@ -182,6 +172,9 @@ public class Document {
 
     public String getFileExtension() { return fileExtension; }
     public void setFileExtension(String fileExtension) { this.fileExtension = fileExtension; }
+
+    public LocalDateTime getUploadDate() { return uploadDate; }
+    public void setUploadDate(LocalDateTime uploadDate) { this.uploadDate = uploadDate; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
@@ -225,8 +218,8 @@ public class Document {
     public String getPredictedCategory() { return predictedCategory; }
     public void setPredictedCategory(String predictedCategory) { this.predictedCategory = predictedCategory; }
 
-    public java.math.BigDecimal getPredictionScore() { return predictionScore; }
-    public void setPredictionScore(java.math.BigDecimal predictionScore) { this.predictionScore = predictionScore; }
+    public BigDecimal getPredictionScore() { return predictionScore; }
+    public void setPredictionScore(BigDecimal predictionScore) { this.predictionScore = predictionScore; }
 
     public boolean isDeleted() { return deleted; }
     public void setDeleted(boolean deleted) { this.deleted = deleted; }
@@ -235,20 +228,18 @@ public class Document {
     public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
-
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 
-    // -------------------------------------------------------------------------
-    // Convenience helper: returns the best available text for search indexing
-    // -------------------------------------------------------------------------
-
     /**
-     * Returns the most useful text content for display or search preview.
-     * Prefers locally extracted text; falls back to OCR text.
+     * Returns the best available text for search.
      */
     public String getBestAvailableText() {
-        if (extractedText != null && !extractedText.isBlank()) return extractedText;
-        if (ocrText != null && !ocrText.isBlank()) return ocrText;
+        if (extractedText != null && !extractedText.isBlank()) {
+            return extractedText;
+        }
+        if (ocrText != null && !ocrText.isBlank()) {
+            return ocrText;
+        }
         return "";
     }
 }

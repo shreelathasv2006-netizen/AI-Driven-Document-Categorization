@@ -1,0 +1,35 @@
+{
+  "properties": [
+    {
+      "name": "ai.service.base-url",
+      "type": "java.lang.String",
+      "description": "Base URL of the Python FastAPI AI service.",
+      "defaultValue": "http://localhost:8000"
+    },
+    {
+      "name": "app.storage.root",
+      "type": "java.lang.String",
+      "description": "Root directory for all file storage (uploads, processed, temporary).",
+      "defaultValue": "./storage"
+    },
+    {
+      "name": "app.storage.uploads",
+      "type": "java.lang.String",
+      "description": "Directory where uploaded documents are stored.",
+      "defaultValue": "./storage/uploads"
+    },
+    {
+      "name": "app.storage.processed",
+      "type": "java.lang.String",
+      "description": "Directory for AI-processed document output.",
+      "defaultValue": "./storage/processed"
+    },
+    {
+      "name": "app.storage.temporary",
+      "type": "java.lang.String",
+      "description": "Directory for temporary working files.",
+      "defaultValue": "./storage/temporary"
+    }
+  ],
+  "hints": []
+}
