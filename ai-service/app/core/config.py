@@ -1,19 +1,16 @@
+
 """
 Application configuration for the AI service.
 
-Centralises project-relative paths so that every module resolves the
-dataset, model artifacts and storage locations the same way.
-
-All paths can be overridden through environment variables:
-    AI_DATASET_PATH   - path to the labelled CSV dataset
-    AI_MODEL_DIR      - directory where trained model artifacts are saved
-    AI_MODEL_FILENAME - filename of the saved classifier pipeline
+Supports AI/ML classification, Tesseract OCR, and backend integration.
+Environment variables can override the defaults.
 """
 
-from __future__ import annotations
-
-import os
+from functools import lru_cache
 from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 # app/core/config.py -> app/core -> app -> ai-service
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -23,41 +20,66 @@ DEFAULT_MODEL_DIR = PROJECT_ROOT / "models"
 DEFAULT_MODEL_FILENAME = "document_classifier.joblib"
 
 
-class Settings:
-    """Simple settings object with environment-variable overrides."""
-
-    def __init__(self) -> None:
-        self.dataset_path = Path(
-            os.environ.get("AI_DATASET_PATH", str(DEFAULT_DATASET_PATH))
-        )
-        model_dir = os.environ.get("AI_MODEL_DIR", str(DEFAULT_MODEL_DIR))
-        self.model_dir = Path(model_dir)
-        self.model_filename = os.environ.get(
-            "AI_MODEL_FILENAME", DEFAULT_MODEL_FILENAME
-        )
-
-        # --- OCR (Tesseract) ------------------------------------------------
-        # OCR_LANGUAGE: Tesseract language code (e.g. 'eng'); note this is a
-        # Tesseract code, not a BCP-47 tag.
-        self.ocr_language = os.environ.get("OCR_LANGUAGE", "eng")
-        # Render DPI for rasterizing scanned PDF pages before OCR.
-        self.ocr_dpi = int(os.environ.get("OCR_DPI", "200"))
-        # Optional explicit path to the Tesseract executable. When unset,
-        # pytesseract resolves 'tesseract' from PATH.
-        tesseract_cmd = os.environ.get("TESSERACT_CMD", "")
-        self.tesseract_cmd = tesseract_cmd if tesseract_cmd else None
-
-        # Maximum accepted upload size for POST /api/v1/extract, in bytes.
-        # Default 50 MB, matching the Spring Boot backend limit
-        # (MAX_FILE_SIZE=50MB). Oversized uploads are rejected with 413
-        # before any extraction runs.
-        self.max_upload_bytes = int(
-            os.environ.get("MAX_UPLOAD_BYTES", str(50 * 1024 * 1024))
-        )
+class Settings(BaseSettings):
+    # ------------------------------------------------------------------
+    # AI/ML classification
+    # ------------------------------------------------------------------
+    dataset_path: Path = DEFAULT_DATASET_PATH
+    model_dir: Path = DEFAULT_MODEL_DIR
+    model_filename: str = DEFAULT_MODEL_FILENAME
 
     @property
     def model_path(self) -> Path:
         return self.model_dir / self.model_filename
 
+    # ------------------------------------------------------------------
+    # Service
+    # ------------------------------------------------------------------
+    ai_service_host: str = "0.0.0.0"
+    ai_service_port: int = 8000
+    ai_service_reload: bool = False
 
-settings = Settings()
+    # ------------------------------------------------------------------
+    # OCR
+    # Tesseract remains the default provider for Member 4 integration.
+    # ------------------------------------------------------------------
+    ocr_provider: str = "tesseract"
+    ocr_language: str = "eng"
+    ocr_dpi: int = 200
+    tesseract_cmd: str | None = None
+
+    max_upload_bytes: int = 50 * 1024 * 1024
+
+    # ------------------------------------------------------------------
+    # Google Cloud Vision (optional; not the default OCR provider)
+    # ------------------------------------------------------------------
+    google_cloud_project: str = ""
+    google_application_credentials: str = ""
+
+    # ------------------------------------------------------------------
+    # Backend integration
+    # ------------------------------------------------------------------
+    backend_base_url: str = "http://localhost:8080"
+
+    # ------------------------------------------------------------------
+    # Storage
+    # ------------------------------------------------------------------
+    storage_root: str = "./storage"
+
+    # ------------------------------------------------------------------
+    # Environment configuration
+    # ------------------------------------------------------------------
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings: Settings = get_settings()
