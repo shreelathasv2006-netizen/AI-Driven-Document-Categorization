@@ -5,7 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 /**
- * Entry point of the AI-Driven Document Categorization backend.
+ * Application entry point for the AI-Driven Document Categorization and
+ * Retrieval System.
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan

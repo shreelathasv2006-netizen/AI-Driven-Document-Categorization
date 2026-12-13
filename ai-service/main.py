@@ -67,10 +67,14 @@ async def root() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Future routers will be registered here, for example:
-#
-#   from app.api import categorization, ocr, extraction
+# Routers
+# ---------------------------------------------------------------------------
+from app.api import ocr as ocr_router  # noqa: E402
+
+app.include_router(ocr_router.router)
+
+# Future routers (Member 2 – categorisation, etc.):
+#   from app.api import categorization, extraction
 #   app.include_router(categorization.router, prefix="/api/v1/categorize")
-#   app.include_router(ocr.router,            prefix="/api/v1/ocr")
 #   app.include_router(extraction.router,     prefix="/api/v1/extract")
 # ---------------------------------------------------------------------------

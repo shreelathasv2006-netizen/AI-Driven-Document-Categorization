@@ -1,18 +1,21 @@
 package com.college.doccategorization.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
 
 /**
- * Filesystem storage locations, configured through application.properties
- * (app.storage.*). Paths may be relative to the working directory or absolute.
+ * Binds the app.storage.* properties from application.properties.
+ *
+ * Supports configurable filesystem storage locations with default values.
  */
+@Component
 @ConfigurationProperties(prefix = "app.storage")
 public class StorageProperties {
 
-    private String root;
-    private String uploads;
-    private String processed;
-    private String temporary;
+    private String root = "./storage";
+    private String uploads = "./storage/uploads";
+    private String processed = "./storage/processed";
+    private String temporary = "./storage/temporary";
 
     public String getRoot() {
         return root;
