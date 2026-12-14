@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Register – AI-Driven Document Categorization System" />
+    <title>Register | AI Document Categorization</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <!-- Custom auth styles -->
+    <link href="assets/css/auth.css" rel="stylesheet" />
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+    <!-- =====================================================================
+         Left Panel – Branding
+         ===================================================================== -->
+    <aside class="auth-brand">
+        <div class="brand-icon">📁</div>
+        <h1 class="brand-title">Join the AI Document<br>System</h1>
+        <p class="brand-subtitle">
+            Create your account today and start automating how your college
+            manages and retrieves important documents.
+        </p>
+        <ul class="brand-features">
+            <li><i class="bi bi-cloud-upload"></i> Upload any document type</li>
+            <li><i class="bi bi-tags"></i> Automatic AI-powered tagging</li>
+            <li><i class="bi bi-lock"></i> Your documents, securely stored</li>
+            <li><i class="bi bi-graph-up"></i> Track and manage everything</li>
+        </ul>
+    </aside>
+
+    <!-- =====================================================================
+         Right Panel – Registration Form
+         ===================================================================== -->
+    <main class="auth-form-panel">
+        <div class="auth-card">
+
+            <!-- Logo -->
+            <div class="auth-logo">
+                <div class="auth-logo-icon">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                </div>
+                <div class="auth-logo-text">
+                    DocCategorize
+                    <small>AI Document System</small>
+                </div>
+            </div>
+
+            <!-- Heading -->
+            <h2 class="auth-heading">Create account</h2>
+            <p class="auth-subheading">Fill in the details below to get started</p>
+
+            <!-- Alert area -->
+            <div id="alertBox" class="auth-alert" role="alert"></div>
+
+            <!-- Google sign-up -->
+            <a id="btnGoogle"
+               href="http://localhost:8080/oauth2/authorization/google"
+               class="btn-google">
+                <svg class="google-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
+                Sign up with Google
+            </a>
+
+            <!-- Divider -->
+            <div class="auth-divider">or register with email</div>
+
+            <!-- Registration form -->
+            <form id="registerForm" novalidate>
+
+                <!-- Full Name -->
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-person text-muted"></i>
+                        </span>
+                        <input type="text"
+                               id="fullName"
+                               name="fullName"
+                               class="form-control border-start-0"
+                               placeholder="John Doe"
+                               required />
+                    </div>
+                    <div class="invalid-feedback" id="fullNameError"></div>
+                </div>
+
+                <!-- Username -->
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">@</span>
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               class="form-control border-start-0"
+                               placeholder="johndoe"
+                               autocomplete="username"
+                               required />
+                    </div>
+                    <div class="invalid-feedback" id="usernameError"></div>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-envelope text-muted"></i>
+                        </span>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="form-control border-start-0"
+                               placeholder="you@example.com"
+                               autocomplete="email"
+                               required />
+                    </div>
+                    <div class="invalid-feedback" id="emailError"></div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Min. 8 characters"
+                               autocomplete="new-password"
+                               required />
+                        <button type="button" class="toggle-password" aria-label="Toggle password visibility"
+                                onclick="togglePassword('password', this)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback" id="passwordError"></div>
+                    <!-- Password strength bar -->
+                    <div class="progress mt-2" style="height: 4px; border-radius: 4px;">
+                        <div id="strengthBar" class="progress-bar" role="progressbar" style="width: 0;"></div>
+                    </div>
+                    <small id="strengthLabel" class="text-muted" style="font-size: 0.75rem;"></small>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-4">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <div class="password-wrapper">
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirmPassword"
+                               class="form-control"
+                               placeholder="Repeat your password"
+                               autocomplete="new-password"
+                               required />
+                        <button type="button" class="toggle-password" aria-label="Toggle confirm password visibility"
+                                onclick="togglePassword('confirmPassword', this)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback" id="confirmPasswordError"></div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" id="registerBtn" class="btn-primary-auth">
+                    <span id="registerBtnText">Create Account</span>
+                    <span id="registerSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+                </button>
+
+            </form>
+
+            <!-- Login link -->
+            <p class="auth-footer-link">
+                Already have an account? <a href="login.html">Sign in</a>
+            </p>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Auth JS (shared utilities + register logic) -->
+<script src="assets/js/auth.js"></script>
+</body>
+</html>

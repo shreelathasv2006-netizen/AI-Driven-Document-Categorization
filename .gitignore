@@ -8,7 +8,8 @@
 # Java / Maven – Backend
 # -----------------------------------------------------------------------------
 backend/target/
-backend/.mvn/wrapper/maven-wrapper.jar
+# Keep the maven-wrapper.jar that enables offline builds
+# backend/.mvn/wrapper/maven-wrapper.jar
 backend/.mvn/repository/
 *.class
 *.jar
@@ -192,3 +193,8 @@ yarn-error.log*
 *.bak
 *.orig
 *.rej
+
+# -----------------------------------------------------------------------------
+# Local Spring Boot property overrides (Member 1 – Auth Module)
+# -----------------------------------------------------------------------------
+backend/src/main/resources/application-local.properties

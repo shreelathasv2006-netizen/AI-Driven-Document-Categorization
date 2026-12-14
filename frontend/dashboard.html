@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dashboard – AI-Driven Document Categorization System" />
+    <title>Dashboard | AI Document Categorization</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <!-- Dashboard styles -->
+    <link href="assets/css/dashboard.css" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="dashboard-layout">
+
+    <!-- =================================================================
+         SIDEBAR
+         ================================================================= -->
+    <nav class="sidebar" id="sidebar">
+
+        <!-- Brand -->
+        <a href="dashboard.html" class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+                <i class="bi bi-file-earmark-text-fill"></i>
+            </div>
+            <div class="sidebar-brand-name">
+                DocCategorize
+                <small>AI Document System</small>
+            </div>
+        </a>
+
+        <!-- Navigation -->
+        <div class="sidebar-nav">
+
+            <!-- Main -->
+            <span class="sidebar-nav-label">Main</span>
+
+            <a href="dashboard.html" class="sidebar-nav-item active">
+                <i class="bi bi-grid-1x2-fill"></i>
+                Dashboard
+            </a>
+
+            <!-- Upload Documents – placeholder for Member 2 -->
+            <a href="#" class="sidebar-nav-item" onclick="showPlaceholder('Upload Documents'); return false;">
+                <i class="bi bi-cloud-upload-fill"></i>
+                Upload Documents
+            </a>
+
+            <!-- My Documents – placeholder for Member 2/3 -->
+            <a href="#" class="sidebar-nav-item" onclick="showPlaceholder('My Documents'); return false;">
+                <i class="bi bi-folder-fill"></i>
+                My Documents
+            </a>
+
+            <!-- Document Categories section -->
+            <span class="sidebar-nav-label">Categorization</span>
+
+            <!-- Placeholder for Member 3 -->
+            <a href="#" class="sidebar-nav-item" onclick="showPlaceholder('Document Categories'); return false;">
+                <i class="bi bi-tags-fill"></i>
+                Document Categories
+            </a>
+
+            <a href="#" class="sidebar-nav-item" onclick="showPlaceholder('Categorized Documents'); return false;">
+                <i class="bi bi-collection-fill"></i>
+                Categorized Documents
+            </a>
+
+            <!-- Account -->
+            <span class="sidebar-nav-label">Account</span>
+
+            <a href="#" class="sidebar-nav-item" id="sidebarProfile" onclick="showProfileSection(); return false;">
+                <i class="bi bi-person-fill"></i>
+                Profile
+            </a>
+
+            <a href="#" class="sidebar-nav-item" onclick="showPlaceholder('Settings'); return false;">
+                <i class="bi bi-gear-fill"></i>
+                Settings
+            </a>
+        </div>
+
+        <!-- Sidebar footer – user info -->
+        <div class="sidebar-footer">
+            <div class="sidebar-user-mini">
+                <div class="sidebar-avatar" id="sidebarAvatar">?</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" id="sidebarUserName">Loading…</div>
+                    <div class="sidebar-user-role" id="sidebarUserRole">USER</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- =================================================================
+         MAIN CONTENT
+         ================================================================= -->
+    <div class="main-content">
+
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <!-- Notifications icon (placeholder – actual notifications by other members) -->
+                <button class="header-icon-btn" title="Notifications" aria-label="Notifications">
+                    <i class="bi bi-bell"></i>
+                    <span class="notification-dot"></span>
+                </button>
+
+                <!-- User dropdown -->
+                <div class="dropdown">
+                    <button class="user-dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="user-avatar" id="headerAvatar">?</div>
+                        <span class="user-name-header" id="headerUserName">Loading…</span>
+                        <i class="bi bi-chevron-down" style="font-size:0.75rem; color:var(--text-muted);"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1">
+                        <li>
+                            <div class="dropdown-item-text px-3 py-2">
+                                <div class="fw-semibold" id="dropdownFullName">Loading…</div>
+                                <div class="text-muted small" id="dropdownEmail">—</div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="showProfileSection(); return false;">
+                                <i class="bi bi-person me-2"></i>My Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#" onclick="showPlaceholder('Settings'); return false;">
+                                <i class="bi bi-gear me-2"></i>Settings
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="logout(); return false;">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page content -->
+        <main class="dashboard-content">
+
+            <!-- ============================================================
+                 DASHBOARD SECTION (default view)
+                 ============================================================ -->
+            <section id="sectionDashboard">
+
+                <!-- Welcome banner -->
+                <div class="welcome-banner">
+                    <div>
+                        <h4 id="welcomeHeading">Welcome back! 👋</h4>
+                        <p>Here's what's happening with your documents today.</p>
+                    </div>
+                    <a href="#" class="btn-upload" onclick="showPlaceholder('Upload Documents'); return false;">
+                        <i class="bi bi-plus-lg me-1"></i> Upload Document
+                    </a>
+                </div>
+
+                <!-- Stats cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="bi bi-file-earmark-text"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statTotal">—</div>
+                            <div class="stat-label">Total Documents</div>
+                            <div class="stat-trend"><i class="bi bi-arrow-up-short"></i> Updated live</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statProcessed">—</div>
+                            <div class="stat-label">Processed Documents</div>
+                            <div class="stat-trend"><i class="bi bi-arrow-up-short"></i> AI categorized</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon yellow"><i class="bi bi-hourglass-split"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statPending">—</div>
+                            <div class="stat-label">Pending Documents</div>
+                            <div class="stat-trend">Awaiting processing</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="bi bi-tags"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statCategories">—</div>
+                            <div class="stat-label">Categories</div>
+                            <div class="stat-trend">Auto-detected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content grid -->
+                <div class="content-grid">
+
+                    <!-- Recent documents -->
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h2 class="dash-card-title">
+                                <i class="bi bi-clock-history"></i> Recent Documents
+                            </h2>
+                            <a href="#" class="btn btn-sm btn-outline-primary"
+                               onclick="showPlaceholder('My Documents'); return false;">View all</a>
+                        </div>
+                        <div class="dash-card-body p-0">
+                            <table class="recent-docs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentDocsBody">
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                            No documents uploaded yet.<br>
+                                            <a href="#" onclick="showPlaceholder('Upload Documents'); return false;"
+                                               class="text-primary text-decoration-none small">Upload your first document →</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Quick actions -->
+                    <div class="dash-card">
+                        <div class="dash-card-header">
+                            <h2 class="dash-card-title">
+                                <i class="bi bi-lightning-charge"></i> Quick Actions
+                            </h2>
+                        </div>
+                        <div class="dash-card-body">
+                            <div class="quick-actions-list">
+                                <a href="#" class="quick-action-btn"
+                                   onclick="showPlaceholder('Upload Documents'); return false;">
+                                    <div class="quick-action-icon" style="background:#e8f0fe; color:#1a73e8;">
+                                        <i class="bi bi-cloud-upload"></i>
+                                    </div>
+                                    <div class="quick-action-text">
+                                        <strong>Upload Document</strong>
+                                        <small>Add a new document to the system</small>
+                                    </div>
+                                </a>
+                                <a href="#" class="quick-action-btn"
+                                   onclick="showPlaceholder('Document Categories'); return false;">
+                                    <div class="quick-action-icon" style="background:#f3e5f5; color:#7b1fa2;">
+                                        <i class="bi bi-tags"></i>
+                                    </div>
+                                    <div class="quick-action-text">
+                                        <strong>Browse Categories</strong>
+                                        <small>View all document categories</small>
+                                    </div>
+                                </a>
+                                <a href="#" class="quick-action-btn"
+                                   onclick="showPlaceholder('My Documents'); return false;">
+                                    <div class="quick-action-icon" style="background:#e6f4ea; color:#1e8449;">
+                                        <i class="bi bi-folder"></i>
+                                    </div>
+                                    <div class="quick-action-text">
+                                        <strong>My Documents</strong>
+                                        <small>View and manage your files</small>
+                                    </div>
+                                </a>
+                                <a href="#" class="quick-action-btn" onclick="showProfileSection(); return false;">
+                                    <div class="quick-action-icon" style="background:#fce8e6; color:#c0392b;">
+                                        <i class="bi bi-person-circle"></i>
+                                    </div>
+                                    <div class="quick-action-text">
+                                        <strong>Edit Profile</strong>
+                                        <small>Update your account information</small>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 PROFILE SECTION
+                 ============================================================ -->
+            <section id="sectionProfile" class="d-none">
+                <div class="dash-card" style="max-width: 600px;">
+                    <div class="dash-card-header">
+                        <h2 class="dash-card-title"><i class="bi bi-person-circle"></i> My Profile</h2>
+                    </div>
+                    <div class="dash-card-body">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="user-avatar" id="profileAvatar"
+                                 style="width:64px;height:64px;font-size:1.6rem;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">
+                                ?
+                            </div>
+                            <div>
+                                <h5 class="mb-0 fw-bold" id="profileFullName">—</h5>
+                                <small class="text-muted" id="profileRole">—</small>
+                            </div>
+                        </div>
+                        <table class="table table-borderless table-sm">
+                            <tbody>
+                                <tr>
+                                    <th class="text-muted" style="width:40%;">Full Name</th>
+                                    <td id="profileDetailFullName">—</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Username</th>
+                                    <td id="profileDetailUsername">—</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Email</th>
+                                    <td id="profileDetailEmail">—</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Auth Provider</th>
+                                    <td id="profileDetailProvider">—</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Role</th>
+                                    <td id="profileDetailRole">—</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">Member Since</th>
+                                    <td id="profileDetailCreated">—</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 PLACEHOLDER SECTION (for other members' features)
+                 ============================================================ -->
+            <section id="sectionPlaceholder" class="d-none">
+                <div class="dash-card text-center" style="padding: 3rem 2rem;">
+                    <div style="font-size:4rem; margin-bottom:1rem;">🚧</div>
+                    <h3 class="fw-bold" id="placeholderTitle">Feature Coming Soon</h3>
+                    <p class="text-muted" id="placeholderDesc">
+                        This feature is being developed by another team member and will be available soon.
+                    </p>
+                    <button class="btn btn-primary mt-2" onclick="showDashboard()">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Dashboard JS -->
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>
