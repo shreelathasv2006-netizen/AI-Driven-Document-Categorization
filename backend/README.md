@@ -1,84 +1,250 @@
-# Backend – Spring Boot
 
-> **Status (Member 2 – Document Upload & Storage):** Fully implemented.
+# AI-Driven Document Categorization System
 
-## Member 2 Module
+## Backend – Spring Boot
 
-Document upload and storage is complete. See the full setup guide at:
-`docs/setup/member2-document-upload-storage.md`
+This project contains the backend implementation of the AI-Driven Document Categorization system.
 
-### Quick start (H2 development profile – no MySQL credentials needed)
-
-```powershell
-# From the backend directory
-.\run-dev.cmd
-#   or, manually:
-& "$env:TEMP\maven\apache-maven-3.9.6\bin\mvn.cmd" -f backend\pom.xml -DskipTests package
-java -jar backend\target\doc-categorization-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
-```
-
-The `dev` profile (application-dev.properties) uses a local H2 file
-database in `backend\data\` (metadata persists across restarts) and
-stores uploaded files in `<repo>\storage\uploads`. No password is
-required. The H2 console is at http://localhost:8080/h2-console
-(JDBC URL: `jdbc:h2:file:./data/doc-categorization;MODE=MySQL`).
-
-### Production / team configuration (MySQL – unchanged)
-
-```powershell
-# Windows PowerShell – from the project root
-$env:JAVA_HOME    = 'C:\Program Files\Java\jdk-17'
-$env:DB_PASSWORD  = 'your_mysql_password'
-$env:DB_USERNAME  = 'root'   # or your app user
-
-& "$env:TEMP\maven\apache-maven-3.9.6\bin\mvn.cmd" -f backend\pom.xml spring-boot:run
-# API available at http://localhost:8080
-```
-
-Then open `frontend/pages/documents.html` in a browser.
+The backend integrates user authentication, document upload, document storage, document retrieval, and AI-assisted document processing.
 
 ---
 
+# Member 1 – User Authentication & Dashboard Module
+
 ## Overview
 
-The Spring Boot backend serves as the main application server. It exposes REST APIs consumed by the frontend and communicates with the Python AI service for document classification and OCR.
+This module implements user authentication and dashboard functionality.
 
-## Technology
+**Technologies:** Java, Spring Boot 3.3.4, Spring Security, Spring Data JPA, Spring OAuth2 Client, MySQL 8, BCrypt.
 
-- Java 25 (LTS)
-- Spring Boot 3.x
-- Spring Security + OAuth2
-- Spring Data JPA (MySQL)
-- Apache PDFBox, Apache POI
-- Maven
+### Features
 
-## Package Structure
+- User registration
+- User login using email or username
+- Password encryption using BCrypt
+- Session-based authentication
+- Google OAuth2 login
+- User dashboard
+- Session verification
+- User logout
 
+## Project Requirements
+
+| Tool | Version |
+|---|---|
+| JDK | 21 |
+| Maven | 3.9.x |
+| MySQL | 8.0+ |
+| Browser | Any modern browser |
+
+## MySQL Database Setup
+
+Create the database:
+
+```sql
+CREATE DATABASE IF NOT EXISTS ai_document_categorization
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 ```
-com.college.doccategorization
-├── config/           # SecurityConfig, CorsConfig, AppConfig
-├── controller/       # REST controllers (@RestController)
-├── service/          # Business logic interfaces and implementations
-├── repository/       # Spring Data JPA repositories
-├── entity/           # JPA entities mapped to database tables
-├── dto/              # Request and response data transfer objects
-├── security/         # JWT filters, OAuth2 handlers, UserDetailsService
-├── exception/        # Custom exceptions and @ControllerAdvice handlers
-└── util/             # File handling, text extraction, helper classes
+
+The users table is created automatically by Hibernate when configured with `ddl-auto=update`.
+
+## Environment Variables
+
+| Variable | Description |
+|---|---|
+| DB_HOST | MySQL hostname |
+| DB_PORT | MySQL port |
+| DB_NAME | Database name |
+| DB_USERNAME | MySQL username |
+| DB_PASSWORD | MySQL password |
+| GOOGLE_CLIENT_ID | Google OAuth Client ID |
+| GOOGLE_CLIENT_SECRET | Google OAuth Client Secret |
+| SERVER_PORT | Backend server port |
+
+## Google OAuth2 Setup
+
+1. Open Google Cloud Console.
+2. Create or select a project.
+3. Navigate to APIs & Services → Credentials.
+4. Create an OAuth 2.0 Client ID.
+5. Select Web Application.
+6. Add the redirect URI:
+
+```text
+http://localhost:8080/login/oauth2/code/google
 ```
 
-## Running Locally
+7. Configure the Client ID and Client Secret in the local application properties.
 
-```bash
-# From the backend/ directory
-./mvnw spring-boot:run          # Linux / macOS
-mvnw.cmd spring-boot:run        # Windows
+## Authentication API Endpoints
+
+Base URL: `http://localhost:8080/api/auth`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /register | Register a user |
+| POST | /login | Authenticate a user |
+| GET | /me | Get current user profile |
+| POST | /logout | Logout and invalidate session |
+
+### Login Request
+
+```json
+{
+  "identifier": "john@example.com",
+  "password": "Secret123"
+}
 ```
 
-Requires a running MySQL instance and `.env` values set. See the root README for full setup instructions.
+The identifier accepts either an email address or username.
 
-## Running Tests
+### Registration Request
 
-```bash
-./mvnw test
+```json
+{
+  "fullName": "John Doe",
+  "username": "johndoe",
+  "email": "john@example.com",
+  "password": "Secret123",
+  "confirmPassword": "Secret123"
+}
 ```
+
+## Security
+
+- Passwords are stored using BCrypt hashing.
+- Session-based authentication uses JSESSIONID.
+- Protected endpoints require authentication.
+- Unauthenticated API requests return HTTP 401.
+- Google OAuth2 accounts are supported.
+- Dashboard session verification uses `/api/auth/me`.
+
+---
+
+# Member 2 – Document Upload & Storage Module
+
+## Overview
+
+Document upload and storage functionality is implemented in the backend.
+
+### Features
+
+- Document upload
+- Document metadata storage
+- Centralized file storage
+- Document retrieval
+- Document download
+- H2 development database support
+- MySQL production database support
+
+See the detailed setup guide:
+
+`docs/setup/member2-document-upload-storage.md`
+
+## Development Configuration – H2
+
+The development profile uses a local H2 file database.
+
+From the project root, run:
+
+```powershell
+.\run-dev.cmd
+```
+
+Alternatively, run the backend manually:
+
+```powershell
+& "$env:TEMP\maven\apache-maven-3.9.6\bin\mvn.cmd" -f backend\pom.xml -DskipTests package
+
+java -jar backend\target\doc-categorization-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
+```
+
+The development configuration:
+
+- Uses an H2 file database.
+- Persists metadata across restarts.
+- Stores uploaded documents in `storage/uploads`.
+- Does not require MySQL credentials.
+
+H2 console:
+
+`http://localhost:8080/h2-console`
+
+JDBC URL:
+
+```text
+jdbc:h2:file:./data/doc-categorization;MODE=MySQL
+```
+
+## Production Configuration – MySQL
+
+Configure the environment variables:
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
+$env:DB_PASSWORD = 'your_mysql_password'
+$env:DB_USERNAME = 'root'
+```
+
+Start the backend:
+
+```powershell
+& "$env:TEMP\maven\apache-maven-3.9.6\bin\mvn.cmd" -f backend\pom.xml spring-boot:run
+```
+
+The API is available at:
+
+`http://localhost:8080`
+
+## Frontend Access
+
+Open the document management page:
+
+`frontend/pages/documents.html`
+
+---
+
+# Project Structure
+
+```text
+backend/
+├── src/main/java/com/college/doccategorization/
+│   ├── config/
+│   ├── controller/
+│   ├── dto/
+│   ├── entity/
+│   ├── exception/
+│   ├── repository/
+│   ├── security/
+│   └── service/
+│
+├── src/main/resources/
+│   ├── application.properties
+│   └── application-dev.properties
+│
+└── pom.xml
+
+frontend/
+├── login.html
+├── register.html
+├── dashboard.html
+├── pages/
+│   └── documents.html
+└── assets/
+    ├── css/
+    └── js/
+
+database/
+└── schema/
+```
+
+---
+
+# Important Notes
+
+- Both authentication and document management modules are maintained in the same backend application.
+- Existing document upload and storage functionality must be preserved.
+- Authentication and document management must work together.
+- Uploaded documents must remain accessible through the existing retrieval and download functionality.
+- Development and production database configurations must remain separate.

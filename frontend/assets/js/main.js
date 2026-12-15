@@ -29,5 +29,8 @@ const APP_CONFIG = {
 // ---------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
   console.info(`[${APP_CONFIG.appName}] Application shell loaded.`);
-  console.info('Frontend implementation is pending.');
+  // Redirect from the index shell to the login page
+  if (window.location.pathname === '/' || window.location.pathname.endsWith('index.html')) {
+    window.location.replace('login.html');
+  }
 });
