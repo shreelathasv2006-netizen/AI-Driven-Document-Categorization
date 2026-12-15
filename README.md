@@ -44,7 +44,7 @@ The system is designed to reduce the manual overhead of organising college docum
 - HTML5, CSS3, JavaScript (Vanilla)
 
 ### Backend
-- Java 21, Spring Boot 3.x
+- Java 25 (LTS), Spring Boot 3.x
 - Spring Security, Spring Data JPA, Spring OAuth2 Client
 - Apache PDFBox (PDF extraction), Apache POI (Word extraction)
 - Maven
@@ -178,7 +178,7 @@ Before setting up the development environment, install the following.
 
 | Tool | Version | Purpose |
 |---|---|---|
-| JDK | 21 | Spring Boot backend |
+| JDK | 25 (LTS) | Spring Boot backend |
 | Maven | 3.9+ | Java build tool |
 | Python | 3.11+ | AI service |
 | MySQL | 8.0+ | Database |

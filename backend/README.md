@@ -1,29 +1,45 @@
+
+# AI-Driven Document Categorization System
+
+## Backend – Spring Boot
+
+This project contains the backend implementation of the AI-Driven Document Categorization system.
+
+The backend integrates user authentication, document upload, document storage, document retrieval, and AI-assisted document processing.
+
+---
+
 # Member 1 – User Authentication & Dashboard Module
 
 ## Overview
 
-This module implements the complete User Authentication and Dashboard for the AI-Driven Document Categorization system.
+This module implements user authentication and dashboard functionality.
 
-**Technologies:** Java 21, Spring Boot 3.3.4, Spring Security, Spring Data JPA, Spring OAuth2 Client, MySQL 8, BCrypt
+**Technologies:** Java, Spring Boot 3.3.4, Spring Security, Spring Data JPA, Spring OAuth2 Client, MySQL 8, BCrypt.
 
----
+### Features
+
+- User registration
+- User login using email or username
+- Password encryption using BCrypt
+- Session-based authentication
+- Google OAuth2 login
+- User dashboard
+- Session verification
+- User logout
 
 ## Project Requirements
 
 | Tool | Version |
-|------|---------|
-| JDK | 21 (Eclipse Temurin recommended) |
-| Maven | 3.9.x (via included wrapper `mvnw.cmd`) |
+|---|---|
+| JDK | 21 |
+| Maven | 3.9.x |
 | MySQL | 8.0+ |
 | Browser | Any modern browser |
 
----
-
 ## MySQL Database Setup
 
-### 1. Create the database
-
-Open MySQL CLI and run:
+Create the database:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS ai_document_categorization
@@ -31,127 +47,60 @@ CREATE DATABASE IF NOT EXISTS ai_document_categorization
     COLLATE utf8mb4_unicode_ci;
 ```
 
-The `users` table is created automatically by Hibernate (`ddl-auto=update`) on first startup.
+The users table is created automatically by Hibernate when configured with `ddl-auto=update`.
 
-### 2. Manual schema (optional)
+## Environment Variables
 
-The SQL scripts in `../database/schema/` can also be run:
+| Variable | Description |
+|---|---|
+| DB_HOST | MySQL hostname |
+| DB_PORT | MySQL port |
+| DB_NAME | Database name |
+| DB_USERNAME | MySQL username |
+| DB_PASSWORD | MySQL password |
+| GOOGLE_CLIENT_ID | Google OAuth Client ID |
+| GOOGLE_CLIENT_SECRET | Google OAuth Client Secret |
+| SERVER_PORT | Backend server port |
 
-```bash
-mysql -u root -p ai_document_categorization < ../database/schema/02_create_users_table.sql
+## Google OAuth2 Setup
+
+1. Open Google Cloud Console.
+2. Create or select a project.
+3. Navigate to APIs & Services → Credentials.
+4. Create an OAuth 2.0 Client ID.
+5. Select Web Application.
+6. Add the redirect URI:
+
+```text
+http://localhost:8080/login/oauth2/code/google
 ```
 
----
+7. Configure the Client ID and Client Secret in the local application properties.
 
-## Environment Variable Configuration
-
-For production / CI, set these environment variables:
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DB_HOST` | MySQL hostname | `localhost` |
-| `DB_PORT` | MySQL port | `3306` |
-| `DB_NAME` | Database name | `ai_document_categorization` |
-| `DB_USERNAME` | MySQL username | `root` |
-| `DB_PASSWORD` | MySQL password | _(empty)_ |
-| `GOOGLE_CLIENT_ID` | Google OAuth2 Client ID | `disabled` |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth2 Client Secret | `disabled` |
-| `SERVER_PORT` | Spring Boot port | `8080` |
-
-For **local development**, edit `src/main/resources/application-local.properties` directly
-(this file is in `.gitignore`):
-
-```properties
-spring.datasource.password=YourMySQLPasswordHere
-```
-
----
-
-## Google OAuth2 Setup Instructions
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project (or use an existing one).
-3. Navigate to **APIs & Services → Credentials**.
-4. Click **Create Credentials → OAuth 2.0 Client ID**.
-5. Set Application Type to **Web application**.
-6. Add Authorized Redirect URI:
-   ```
-   http://localhost:8080/login/oauth2/code/google
-   ```
-7. Copy the **Client ID** and **Client Secret**.
-8. In `application-local.properties`, set:
-   ```properties
-   spring.security.oauth2.client.registration.google.client-id=YOUR_CLIENT_ID
-   spring.security.oauth2.client.registration.google.client-secret=YOUR_CLIENT_SECRET
-   ```
-
----
-
-## How to Run the Spring Boot Backend
-
-### Option A — Maven Wrapper (recommended, no Maven install needed)
-
-```cmd
-cd backend
-
-REM Edit application-local.properties with your MySQL password first
-
-mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
-```
-
-### Option B — Run the built JAR
-
-```cmd
-cd backend
-mvnw.cmd package -DskipTests
-
-java -jar target/doc-categorization-0.0.1-SNAPSHOT.jar ^
-     --spring.profiles.active=local ^
-     --spring.datasource.password=YourPassword
-```
-
-The API will be available at: **http://localhost:8080**
-
----
-
-## How to Run the Frontend
-
-### Option A — Served by Spring Boot (simplest)
-
-The Spring Boot app automatically serves the `../frontend/` folder at `http://localhost:8080`.
-Just open `http://localhost:8080/login.html` in your browser.
-
-### Option B — VS Code Live Server
-
-1. Install the **Live Server** extension in VS Code.
-2. Right-click `frontend/login.html` → **Open with Live Server**.
-3. The frontend runs on `http://127.0.0.1:5500`.
-4. The CORS configuration already allows this origin.
-
-### Option C — Python simple server
-
-```bash
-python -m http.server 3000 --directory frontend
-```
-
-Then open `http://localhost:3000/login.html`.
-
----
-
-## API Endpoint Documentation
+## Authentication API Endpoints
 
 Base URL: `http://localhost:8080/api/auth`
 
-| Method | Endpoint | Auth Required | Description |
-|--------|----------|---------------|-------------|
-| `POST` | `/api/auth/register` | No | Register a new user |
-| `POST` | `/api/auth/login` | No | Login with email/username + password |
-| `GET` | `/api/auth/me` | Yes | Get current user profile |
-| `POST` | `/api/auth/logout` | Yes | Invalidate session and logout |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /register | Register a user |
+| POST | /login | Authenticate a user |
+| GET | /me | Get current user profile |
+| POST | /logout | Logout and invalidate session |
 
-### POST /api/auth/register
+### Login Request
 
-**Request body:**
+```json
+{
+  "identifier": "john@example.com",
+  "password": "Secret123"
+}
+```
+
+The identifier accepts either an email address or username.
+
+### Registration Request
+
 ```json
 {
   "fullName": "John Doe",
@@ -162,141 +111,140 @@ Base URL: `http://localhost:8080/api/auth`
 }
 ```
 
-**Success (201):**
-```json
-{
-  "success": true,
-  "message": "Registration successful. Please log in.",
-  "data": {
-    "id": 1,
-    "fullName": "John Doe",
-    "username": "johndoe",
-    "email": "john@example.com",
-    "role": "USER",
-    "authProvider": "LOCAL",
-    "createdAt": "2026-12-12T07:00:00"
-  }
-}
+## Security
+
+- Passwords are stored using BCrypt hashing.
+- Session-based authentication uses JSESSIONID.
+- Protected endpoints require authentication.
+- Unauthenticated API requests return HTTP 401.
+- Google OAuth2 accounts are supported.
+- Dashboard session verification uses `/api/auth/me`.
+
+---
+
+# Member 2 – Document Upload & Storage Module
+
+## Overview
+
+Document upload and storage functionality is implemented in the backend.
+
+### Features
+
+- Document upload
+- Document metadata storage
+- Centralized file storage
+- Document retrieval
+- Document download
+- H2 development database support
+- MySQL production database support
+
+See the detailed setup guide:
+
+`docs/setup/member2-document-upload-storage.md`
+
+## Development Configuration – H2
+
+The development profile uses a local H2 file database.
+
+From the project root, run:
+
+```powershell
+.\run-dev.cmd
 ```
 
-**Errors (400):**
-- `"Email address is already registered"`
-- `"Username is already taken"`
-- `"Passwords do not match"`
+Alternatively, run the backend manually:
 
----
+```powershell
+& "$env:TEMP\maven\apache-maven-3.9.6\bin\mvn.cmd" -f backend\pom.xml -DskipTests package
 
-### POST /api/auth/login
-
-**Request body:**
-```json
-{
-  "identifier": "john@example.com",
-  "password": "Secret123"
-}
+java -jar backend\target\doc-categorization-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 ```
 
-The `identifier` field accepts either an email address or a username.
+The development configuration:
 
-**Success (200):** Returns the same `UserResponse` as registration and sets a `JSESSIONID` session cookie.
+- Uses an H2 file database.
+- Persists metadata across restarts.
+- Stores uploaded documents in `storage/uploads`.
+- Does not require MySQL credentials.
 
-**Error (401):** `"Invalid email/username or password"`
+H2 console:
 
----
+`http://localhost:8080/h2-console`
 
-### GET /api/auth/me
+JDBC URL:
 
-Requires the `JSESSIONID` cookie set by `/login`. Returns the current user profile.
-
----
-
-### POST /api/auth/logout
-
-Invalidates the HTTP session. Redirects the client to `login.html?logout=true`.
-
----
-
-## Password Policy
-
-- Minimum 8 characters
-- At least one uppercase letter (A–Z)
-- At least one lowercase letter (a–z)
-- At least one digit (0–9)
-- Stored as a BCrypt hash (strength 10) — never plain text
-
----
-
-## Security Notes
-
-- Passwords are hashed with BCrypt before storage.
-- Session-based authentication (JSESSIONID cookie, `SameSite`, `HttpOnly`).
-- CSRF is disabled — the frontend uses JSON REST API calls, not HTML form submissions.
-- Unauthenticated requests to protected endpoints return HTTP 401 (not a redirect).
-- Google OAuth user accounts are stored in the same `users` table with `auth_provider=GOOGLE`.
-- The dashboard verifies the session on every load via `GET /api/auth/me`.
-
----
-
-## Project Structure (Member 1 files)
-
+```text
+jdbc:h2:file:./data/doc-categorization;MODE=MySQL
 ```
-backend/src/main/java/com/college/doccategorization/
-├── DocCategorizationApplication.java       # Spring Boot entry point
-├── config/
-│   ├── SecurityConfig.java                 # Spring Security + OAuth2
-│   └── WebMvcConfig.java                   # Static frontend serving
-├── controller/
-│   └── AuthController.java                 # REST endpoints
-├── dto/
-│   ├── ApiResponse.java                    # Generic API wrapper
-│   ├── LoginRequest.java                   # Login payload
-│   ├── RegisterRequest.java                # Registration payload
-│   └── UserResponse.java                   # Safe user response DTO
-├── entity/
-│   └── User.java                           # JPA User entity
-├── exception/
-│   ├── BadRequestException.java
-│   ├── ResourceNotFoundException.java
-│   └── GlobalExceptionHandler.java         # Centralised error handling
-├── repository/
-│   └── UserRepository.java                 # Spring Data JPA methods
-├── security/
-│   ├── CustomUserDetailsService.java       # UserDetailsService impl
-│   ├── OAuth2LoginSuccessHandler.java      # Google OAuth success
-│   └── OAuth2LoginFailureHandler.java      # Google OAuth failure
-└── service/
-    └── AuthService.java                    # Business logic
 
-backend/src/main/resources/
-├── application.properties                  # Main config (env-var based)
-└── application-local.properties            # Local overrides (gitignored)
+## Production Configuration – MySQL
+
+Configure the environment variables:
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
+$env:DB_PASSWORD = 'your_mysql_password'
+$env:DB_USERNAME = 'root'
+```
+
+Start the backend:
+
+```powershell
+& "$env:TEMP\maven\apache-maven-3.9.6\bin\mvn.cmd" -f backend\pom.xml spring-boot:run
+```
+
+The API is available at:
+
+`http://localhost:8080`
+
+## Frontend Access
+
+Open the document management page:
+
+`frontend/pages/documents.html`
+
+---
+
+# Project Structure
+
+```text
+backend/
+├── src/main/java/com/college/doccategorization/
+│   ├── config/
+│   ├── controller/
+│   ├── dto/
+│   ├── entity/
+│   ├── exception/
+│   ├── repository/
+│   ├── security/
+│   └── service/
+│
+├── src/main/resources/
+│   ├── application.properties
+│   └── application-dev.properties
+│
+└── pom.xml
 
 frontend/
-├── login.html                              # Login page
-├── register.html                           # Registration page
-├── dashboard.html                          # Main dashboard
+├── login.html
+├── register.html
+├── dashboard.html
+├── pages/
+│   └── documents.html
 └── assets/
     ├── css/
-    │   ├── auth.css                        # Login/register styles
-    │   └── dashboard.css                   # Dashboard styles
     └── js/
-        ├── auth.js                         # Login + register logic
-        └── dashboard.js                    # Dashboard + session guard
 
-database/schema/
-├── 01_create_database.sql
-└── 02_create_users_table.sql
+database/
+└── schema/
 ```
 
 ---
 
-## Troubleshooting
+# Important Notes
 
-| Problem | Solution |
-|---------|----------|
-| `Access denied for user 'root'` | Set `spring.datasource.password` in `application-local.properties` |
-| `Communications link failure` | Make sure MySQL is running (`net start MySQL80`) |
-| Google login returns error | Check that `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are configured |
-| Dashboard redirects to login immediately | Backend is not running or session expired — start the backend first |
-| CORS error in browser console | Ensure the frontend origin is in `SecurityConfig.corsConfigurationSource()` |
-| `Port 8080 already in use` | Change `server.port` in `application-local.properties` |
+- Both authentication and document management modules are maintained in the same backend application.
+- Existing document upload and storage functionality must be preserved.
+- Authentication and document management must work together.
+- Uploaded documents must remain accessible through the existing retrieval and download functionality.
+- Development and production database configurations must remain separate.
